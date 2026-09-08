@@ -1,3 +1,4 @@
+// src/pages/Studio3DPage.jsx
 import React from 'react';
 import StudioGalleryCard from '../components/StudioGalleryCard';
 
@@ -82,14 +83,18 @@ const projects = [
   }
 ];
 
-export default function Studio3DPage({ onNavigate }) {
+export default function Studio3DPage({ onNavigate, isLight = false }) {
   return (
     <div className="w-full flex flex-col items-center animate-fadeIn">
-      {/* Top Breadcrumb Navigation */}
+      {/* Top Breadcrumb Header */}
       <div className="w-full flex justify-between items-center mb-8">
         <button 
           onClick={() => onNavigate('home')}
-          className="text-xs font-bold text-slate-200 hover:text-white flex items-center gap-1.5 px-4 py-2 rounded-full bg-slate-900/70 border border-white/10 cursor-pointer shadow-xs transition-all hover:bg-slate-800"
+          className={`text-xs font-bold flex items-center gap-1.5 px-4 py-2 rounded-full cursor-pointer shadow-xs transition-all ${
+            isLight
+              ? 'bg-white/80 hover:bg-white text-[#111633] border border-[#1C2951]/15'
+              : 'bg-slate-900/70 hover:bg-slate-800 text-slate-200 border border-white/10'
+          }`}
         >
           ← Return to Overview
         </button>
@@ -105,16 +110,19 @@ export default function Studio3DPage({ onNavigate }) {
         </span>
       </div>
 
-      {/* Render all galleries dynamically */}
-      {projects.map((project) => (
-        <StudioGalleryCard
-          key={project.id}
-          taglineHeader={project.taglineHeader}
-          title={project.title}
-          description={project.description}
-          perspectives={project.perspectives}
-        />
-      ))}
+      {/* Render all galleries */}
+      <div className="w-full flex flex-col gap-10">
+        {projects.map((project) => (
+          <StudioGalleryCard
+            key={project.id}
+            taglineHeader={project.taglineHeader}
+            title={project.title}
+            description={project.description}
+            perspectives={project.perspectives}
+            isLight={isLight}
+          />
+        ))}
+      </div>
     </div>
   );
 }
