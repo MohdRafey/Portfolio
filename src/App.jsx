@@ -98,15 +98,21 @@ export default function App() {
     }
   };
 
-  useEffect(() => {
+useEffect(() => {
     let ticking = false;
     const MAX_SCROLL_DISTANCE = 140;
 
     const handleScroll = () => {
       if (!ticking) {
         window.requestAnimationFrame(() => {
-          const currentY = window.scrollY;
-          setScrollProgress(Math.min(1, Math.max(0, currentY / MAX_SCROLL_DISTANCE)));
+          // If on mobile view (< 768px), keep scrollProgress locked at 1 (fully expanded)
+          const isMobile = window.innerWidth < 768;
+          if (isMobile) {
+            setScrollProgress(1);
+          } else {
+            const currentY = window.scrollY;
+            setScrollProgress(Math.min(1, Math.max(0, currentY / MAX_SCROLL_DISTANCE)));
+          }
           ticking = false;
         });
         ticking = true;
@@ -114,8 +120,13 @@ export default function App() {
     };
 
     window.addEventListener('scroll', handleScroll, { passive: true });
-    handleScroll();
-    return () => window.removeEventListener('scroll', handleScroll);
+    window.addEventListener('resize', handleScroll); // Check whenever screen resizes
+    handleScroll(); // Check immediately on initial mount
+
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+      window.removeEventListener('resize', handleScroll);
+    };
   }, []);
 
   // Bulletproof navigation: updates state FIRST, updates hash WITHOUT reload, resets scroll
